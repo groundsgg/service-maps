@@ -1,6 +1,7 @@
+---
 name: Native Images
 
-on:
+"on":
   pull_request:
   push:
     branches: [main]
@@ -25,8 +26,8 @@ permissions:
 
 jobs:
   native:
+    # yamllint disable-line rule:line-length
     uses: groundsgg/.github/.github/workflows/native-gradle-build-push.yml@7a68ed3f39c71cd0c9190182801fecc33c5a8c12
     with:
       alias-prefix: native-
       verify-command: python3 ci/verify-native.py
-    secrets: inherit
