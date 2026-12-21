@@ -8,7 +8,7 @@ not create a tag, publish packages or activate a deployment.
 
 The host must supply the actual loaded instance, canonical map SHA256, loaded prelit transport
 SHA256 and generator SHA256. The adapter recomputes the host's block/biome registry identity
-and rejects mismatches. It supports the pinned Minestom `2026.10.25b-26.3-grounds`, exact client
+and rejects mismatches. It supports the pinned Minestom `2026.12.17a-26.4.1`, exact client
 MC data version, and an LSS20 client declaring voxel+Zstd capabilities. Native Distant Horizons
 and legacy LSS dialects are separate adapters and are not implemented here.
 

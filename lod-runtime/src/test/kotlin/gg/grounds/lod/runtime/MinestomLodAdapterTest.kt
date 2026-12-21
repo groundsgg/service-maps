@@ -44,7 +44,7 @@ class MinestomLodAdapterTest {
     @Test
     fun `host registry matches the pinned worker`() {
         assertEquals(
-            "f530aa5e4b98fcdf671b86558d4c07f639f68965e25097e9d37490d342f520b6",
+            "025f5794d2fdd05e32f8a639fba14e8fa57e2c3b75b4a221a425d3a67b8a1080",
             MinestomLodAdapter.registrySha256(),
         )
     }

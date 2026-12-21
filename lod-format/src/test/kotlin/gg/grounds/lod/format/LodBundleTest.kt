@@ -153,7 +153,7 @@ class LodBundleTest {
                 valid.replace("\"schemaVersion\": 1", "\"schemaVersion\": 1.5"),
                 valid.replace("\"schemaVersion\": 1", "\"schemaVersion\": \"1\""),
                 valid.replaceFirst("{", "{\"extra\": true,"),
-                valid.replace("2026.10.25b-26.3-grounds", "other-build"),
+                valid.replace("2026.12.17a-26.4.1", "other-build"),
             )) assertFailsWith<IllegalArgumentException> { LodJson.read(bad.toByteArray()) }
     }
 }
