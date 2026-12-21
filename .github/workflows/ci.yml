@@ -10,6 +10,9 @@ name: Java Build
 jobs:
   reusable:
     uses: groundsgg/.github/.github/workflows/gradle-ci.yml@main
+    secrets:
+      # The scene catalog is published by the private plugin-lobby repository.
+      PACKAGES_TOKEN: ${{ secrets.PACKAGES_TOKEN }}
 
   chart:
     runs-on: >-

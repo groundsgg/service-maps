@@ -17,3 +17,6 @@ permissions:
 jobs:
   reusable:
     uses: groundsgg/.github/.github/workflows/docker-gradle-build-push.yml@main
+    secrets:
+      # The scene catalog is published by the private plugin-lobby repository.
+      PACKAGES_TOKEN: ${{ secrets.PACKAGES_TOKEN }}
