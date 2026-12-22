@@ -7,23 +7,13 @@ plugins {
     application
 }
 
-repositories {
-    mavenCentral()
-    maven {
-        url = uri("https://maven.pkg.github.com/groundsgg/minestom")
-        credentials {
-            username = providers.gradleProperty("github.user").get()
-            password = providers.gradleProperty("github.token").get()
-        }
-        content { includeGroup("net.minestom") }
-    }
-}
+repositories { mavenCentral() }
 
 kotlin { jvmToolchain(25) }
 
 dependencies {
     implementation(project(":lod-format"))
-    implementation("net.minestom:minestom:2026.10.25b-26.3-grounds")
+    implementation("net.minestom:minestom:2026.12.17a-26.4.1")
     implementation("com.google.code.gson:gson:2.15.0")
     implementation("org.apache.commons:commons-compress:1.28.0")
     implementation("com.github.luben:zstd-jni:1.5.7-25")

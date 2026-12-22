@@ -157,10 +157,9 @@ class MinestomWriterRegressionTest {
                         "writeSendable",
                         NetworkBuffer::class.java,
                         SendablePacket::class.java,
-                        Boolean::class.javaPrimitiveType,
                     )
             method.isAccessible = true
-            val consumed = method.invoke(connection, buffer, head, false) as Boolean
+            val consumed = method.invoke(connection, buffer, head) as Boolean
             if (consumed) {
                 assertSame(head, queue.poll())
                 if (buffer.writeIndex() > 0 && head is PluginMessagePacket) serialized.add(head)

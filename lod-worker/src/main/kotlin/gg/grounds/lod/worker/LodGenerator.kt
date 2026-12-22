@@ -131,7 +131,7 @@ class LodGenerator(private val limits: LodLimits = LodLimits()) {
             "format" to "lss20",
             "generatorSha256" to GeneratorBuild.sha256,
             "registrySha256" to registryDigest(),
-            "minestom" to "2026.10.25b-26.3-grounds",
+            "minestom" to "2026.12.17a-26.4.1",
         )
 
     private fun registryDigest(): String {

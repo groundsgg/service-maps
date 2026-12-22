@@ -99,8 +99,8 @@ class LssColumnEncoder {
             val block = requireNotNull(Block.fromStateId(id)) { "unknown block state id: $id" }
             State(
                 IdentityCodec.canonical(block.key().asString(), block.properties()),
-                block.isAir,
-                block.isFluid,
+                block.air(),
+                block.fluid(),
             )
         }
 

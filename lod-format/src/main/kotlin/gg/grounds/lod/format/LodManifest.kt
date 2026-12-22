@@ -35,7 +35,7 @@ data class LodManifest(
     val generator: String = "grounds-lod-worker-v1",
     val generatorSha256: String,
     val upstreamCommit: String = "45100da848135ac248cc4c70c32c6d98c7ef7b8f",
-    val minestom: String = "2026.10.25b-26.3-grounds",
+    val minestom: String = "2026.12.17a-26.4.1",
     /**
      * Actual encoder input, typically the prelit transport; canonical map identity lives in the
      * pin.
@@ -55,7 +55,7 @@ data class LodManifest(
         ) {
             "unsupported LOD format"
         }
-        require(minestom == "2026.10.25b-26.3-grounds") { "unsupported registry build" }
+        require(minestom == "2026.12.17a-26.4.1") { "unsupported registry build" }
         require(dimension == "minecraft:overworld" && tileSizeChunks == 32) {
             "unsupported dimension or raster"
         }

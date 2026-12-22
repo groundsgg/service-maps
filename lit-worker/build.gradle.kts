@@ -17,22 +17,13 @@ repositories {
             password = providers.gradleProperty("github.token").get()
         }
     }
-    // Minestom for Minecraft 26.3 is our fork, the build the game servers run.
-    maven {
-        url = uri("https://maven.pkg.github.com/groundsgg/minestom")
-        credentials {
-            username = providers.gradleProperty("github.user").get()
-            password = providers.gradleProperty("github.token").get()
-        }
-        content { includeGroup("net.minestom") }
-    }
 }
 
 kotlin { jvmToolchain(25) }
 
 dependencies {
-    implementation("gg.grounds:grounds-minestom-runtime-runtime-world:0.15.1")
-    implementation("net.minestom:minestom:2026.11.08-26.3-grounds")
+    implementation("gg.grounds:grounds-minestom-runtime-runtime-world:0.16.0-stage.20261221.1")
+    implementation("net.minestom:minestom:2026.12.17a-26.4.1")
     implementation("com.google.code.gson:gson:2.15.0")
     implementation("org.apache.commons:commons-compress:1.28.0")
     implementation("com.github.luben:zstd-jni:1.5.7-25")
