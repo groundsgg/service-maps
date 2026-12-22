@@ -7,7 +7,7 @@ kotlin { jvmToolchain(25) }
 dependencies {
     api(project(":lod-format"))
     implementation("com.google.code.gson:gson:2.15.0")
-    implementation("com.github.luben:zstd-jni:1.5.7-25")
+    implementation("com.github.luben:zstd-jni:1.6.0-2")
     compileOnly("net.minestom:minestom:2026.12.17a-26.4.1")
     testImplementation("net.minestom:minestom:2026.12.17a-26.4.1")
     testImplementation(kotlin("test"))
