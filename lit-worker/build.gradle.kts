@@ -26,7 +26,7 @@ dependencies {
     implementation("net.minestom:minestom:2026.12.17a-26.4.1")
     implementation("com.google.code.gson:gson:2.15.0")
     implementation("org.apache.commons:commons-compress:1.28.0")
-    implementation("com.github.luben:zstd-jni:1.5.7-25")
+    implementation("com.github.luben:zstd-jni:1.6.0-2")
     runtimeOnly("org.slf4j:slf4j-simple:2.0.20")
 
     testImplementation(kotlin("test"))
