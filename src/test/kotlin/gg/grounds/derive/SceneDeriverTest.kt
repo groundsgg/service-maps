@@ -18,6 +18,88 @@ import org.junit.jupiter.api.Assertions.assertThrows
 import org.junit.jupiter.api.Test
 
 class SceneDeriverTest {
+    private fun cinematicOutcome(files: Map<String, ByteArray>): SceneDerivationOutcome {
+        val source = archive(files)
+        return SceneDeriver(emptyCatalogResolver)
+            .derive(
+                ByteArrayInputStream(source),
+                digest(source),
+                Files.createTempDirectory("derive-cinematic"),
+            )
+    }
+
+    private val cameraFile = "cinematics/paths/track.json"
+    private val sequenceFile = "cinematics/sequences/storm.json"
+    private val pathBytes =
+        """{"type":"camera-path","version":1,"points":[
+    {"position":[0,64,0],"lookAt":[0,64,5],"speed":5,"holdSeconds":0,"cut":false,"easing":"CONSTANT"},
+    {"position":[5,64,0],"lookAt":[0,64,5],"speed":5,"holdSeconds":0,"cut":false,"easing":"CONSTANT"}]}"""
+            .encodeToByteArray()
+    private val storm =
+        """{"type":"cinematic","version":4,"shots":[{"path":"track","cues":[{"point":2,"caption":"Gewitter","sound":"NONE","grade":"KEEP","transition":"NONE","scene":{"weather":"THUNDER","timeOfDay":18000,"shake":2,"event":"demo:storm"}}]}]}"""
+
+    @Test
+    fun `exported cinematic survives derivation and loads from the runtime bundle`() {
+        val source =
+            mapOf(
+                cameraFile to pathBytes,
+                sequenceFile to storm.encodeToByteArray(),
+                "cinematics/work.json" to """{"version":1,"points":[]}""".encodeToByteArray(),
+            )
+        val result =
+            assertInstanceOf(SceneDerivationOutcome.Valid::class.java, cinematicOutcome(source))
+        val files =
+            Files.newInputStream(result.bundle.path)
+                .use { SafeTarZstdReader().read(it, Files.createTempDirectory("read-cinematic")) }
+                .associateBy { it.path }
+        source.forEach { (name, bytes) ->
+            assertArrayEquals(bytes, Files.readAllBytes(files.getValue(name).file))
+        }
+        val root = files.getValue(sequenceFile).file!!.parent.parent
+        val plan = gg.grounds.cinematic.editor.CinematicFiles(root).load("storm")
+        assertEquals(1f, plan.environment(plan.duration).thunder)
+        assertEquals(2.0, plan.duration)
+        val events = mutableListOf<String>()
+        plan.timeline().advanceTo(plan.duration) { arrival ->
+            arrival.cue.scene?.event?.let(events::add)
+        }
+        assertEquals(listOf("demo:storm"), events)
+    }
+
+    @Test
+    fun `bad cinematic assets reject the upload with the offending path`() {
+        for ((name, bytes) in
+            listOf(
+                cameraFile to byteArrayOf(0xff.toByte()),
+                cameraFile to ByteArray(262145),
+                sequenceFile to storm.replace("track", "absent").encodeToByteArray(),
+                sequenceFile to storm.replace("\"point\":2", "\"point\":3").encodeToByteArray(),
+                sequenceFile to storm.replace("demo:storm", "bad marker").encodeToByteArray(),
+                sequenceFile to
+                    storm
+                        .replace(
+                            "\"cues\":",
+                            "\"pan\":{\"easing\":\"CONSTANT\",\"keys\":[{\"seconds\":10,\"yaw\":0,\"pitch\":0}]},\"cues\":",
+                        )
+                        .encodeToByteArray(),
+                "cinematics/sequences/Bad.json" to storm.encodeToByteArray(),
+            )) {
+            val source =
+                mapOf(cameraFile to pathBytes, sequenceFile to storm.encodeToByteArray()) +
+                    (name to bytes)
+            val error =
+                assertInstanceOf(
+                        SceneDerivationOutcome.Invalid::class.java,
+                        cinematicOutcome(source),
+                    )
+                    .problems
+                    .single()
+            assertEquals("CINEMATIC", error.code)
+            assertEquals(name, error.path)
+            assertEquals("CONTENT", error.scope.name)
+        }
+    }
+
     @Test
     fun `dialogue action derives with production revision four and retains required facts`() {
         val result =

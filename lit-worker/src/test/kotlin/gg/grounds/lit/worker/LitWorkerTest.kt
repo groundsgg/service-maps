@@ -75,7 +75,19 @@ class LitWorkerTest {
 
     @Test
     fun `a bundle is lit and uploaded, with what was kept`() {
-        val bundle = bundle(unlitWorld())
+        val raw = unlitWorld()
+        val cinematicFiles =
+            mapOf(
+                "cinematics/paths/track.json" to
+                    """{"type":"camera-path","version":1,"points":[{"position":[0,64,0],"lookAt":[0,64,1],"holdSeconds":0,"speed":5,"cut":false,"easing":"CONSTANT"},{"position":[1,64,0],"lookAt":[0,64,1],"holdSeconds":0,"speed":5,"cut":false,"easing":"CONSTANT"}]}""",
+                "cinematics/sequences/storm.json" to
+                    """{"type":"cinematic","version":4,"shots":[{"path":"track","cues":[{"point":1,"caption":"Dämmerung","sound":"NONE","grade":"KEEP","transition":"NONE","scene":{"weather":"THUNDER"}}]}]}""",
+            )
+        cinematicFiles.forEach { (name, json) ->
+            Files.createDirectories(raw.resolve(name).parent)
+            Files.writeString(raw.resolve(name), json)
+        }
+        val bundle = bundle(raw)
         served["/source"] = bundle
 
         val code = worker().run(request(sha(bundle)))
@@ -93,6 +105,9 @@ class LitWorkerTest {
 
         val world = unpack(lit)
         assertTrue(MapLight.isLit(world))
+        cinematicFiles.forEach { (name, json) ->
+            assertEquals(json, Files.readString(world.resolve(name)))
+        }
         assertEquals(GROUND.toSet(), MapLight.presentChunks(world.resolve("region")).toSet())
     }
 

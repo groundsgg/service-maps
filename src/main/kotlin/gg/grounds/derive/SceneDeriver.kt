@@ -63,6 +63,9 @@ class SceneDeriver(
                 "grounds/derived-manifest.json",
             )
         }
+        CinematicBundleValidation.problem(spool, limits)?.let {
+            return invalid(listOf(it))
+        }
         val authored = spool.singleOrNull { it.path == "scene.json" }
         if (authored?.directory == true)
             return invalid("scene.json must be a regular file", "scene.json")
