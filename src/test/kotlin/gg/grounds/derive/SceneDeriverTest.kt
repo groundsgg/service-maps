@@ -18,6 +18,55 @@ import org.junit.jupiter.api.Assertions.assertThrows
 import org.junit.jupiter.api.Test
 
 class SceneDeriverTest {
+    @Test
+    fun `actor bindings survive map processing and invalid references or times are rejected`() {
+        val actor =
+            gg.grounds.cinematic.editor.Actor(
+                "guard",
+                "guard",
+                listOf(
+                    gg.grounds.cinematic.editor.Waypoint(
+                        gg.grounds.cinematic.core.Vec3(0.0, 0.0, 0.0)
+                    )
+                ),
+                clips = listOf(gg.grounds.cinematic.editor.ClipWindow(0.0, 1.0, "wave")),
+            )
+        val stage =
+            gg.grounds.cinematic.editor.Stage(
+                listOf(actor),
+                listOf(gg.grounds.cinematic.editor.FocusKey(0.0, "guard")),
+            )
+        val sequence =
+            gg.grounds.cinematic.editor
+                .Cinematic(listOf(gg.grounds.cinematic.editor.Shot("track")), stage)
+                .toJson()
+        fun derive(json: String) =
+            cinematicOutcome(
+                mapOf(cameraFile to pathBytes, sequenceFile to json.encodeToByteArray())
+            )
+        val valid = assertInstanceOf(SceneDerivationOutcome.Valid::class.java, derive(sequence))
+        val files =
+            Files.newInputStream(valid.bundle.path).use {
+                SafeTarZstdReader().read(it, Files.createTempDirectory("actors"))
+            }
+        val root = files.single { it.path == sequenceFile }.file!!.parent.parent
+        val plan = gg.grounds.cinematic.editor.CinematicFiles(root).load("storm")
+        assertEquals("wave", plan.stage.actors.single().clips.single().clip)
+        for (invalid in
+            listOf(
+                sequence.replace("\"duration\": 1.0", "\"duration\": 9.0"),
+                sequence.replace("\"target\": \"guard\"", "\"target\": \"missing\""),
+            )) {
+            assertEquals(
+                sequenceFile,
+                assertInstanceOf(SceneDerivationOutcome.Invalid::class.java, derive(invalid))
+                    .problems
+                    .single()
+                    .path,
+            )
+        }
+    }
+
     private fun cinematicOutcome(files: Map<String, ByteArray>): SceneDerivationOutcome {
         val source = archive(files)
         return SceneDeriver(emptyCatalogResolver)
