@@ -68,6 +68,11 @@ internal object CinematicBundleValidation {
                     return failure(entry, "Invalid cinematic sequence duration")
                 elapsed = end
             }
+            try {
+                sequence.stage.validate(elapsed)
+            } catch (_: IllegalArgumentException) {
+                return failure(entry, "Actor track exceeds cinematic duration")
+            }
         }
         return null
     }
