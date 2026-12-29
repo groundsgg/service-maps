@@ -1,0 +1,474 @@
+{
+  "type": "scene",
+  "version": 1,
+  "id": "market",
+  "paths": [
+    {
+      "id": "market",
+      "points": [
+        {
+          "position": [
+            27,
+            71,
+            45
+          ],
+          "lookAt": [
+            36.5,
+            66.6,
+            30
+          ],
+          "holdSeconds": 0,
+          "speed": 2.7,
+          "easing": "SMOOTHSTEP",
+          "cut": false
+        },
+        {
+          "position": [
+            34,
+            68,
+            42
+          ],
+          "lookAt": [
+            36.5,
+            66.6,
+            31.5
+          ],
+          "holdSeconds": 0,
+          "speed": 1.35,
+          "easing": "SMOOTHSTEP",
+          "cut": false
+        },
+        {
+          "position": [
+            39,
+            67,
+            40
+          ],
+          "lookAt": [
+            36.5,
+            66.6,
+            33
+          ],
+          "holdSeconds": 0,
+          "speed": 1.15,
+          "easing": "SMOOTHSTEP",
+          "cut": false
+        },
+        {
+          "position": [
+            36.5,
+            66.8,
+            37.7
+          ],
+          "lookAt": [
+            36.5,
+            66.6,
+            34.5
+          ],
+          "holdSeconds": 1.6,
+          "speed": 1,
+          "easing": "SMOOTHSTEP",
+          "cut": false
+        }
+      ]
+    },
+    {
+      "id": "gate",
+      "points": [
+        {
+          "position": [
+            38,
+            67,
+            36
+          ],
+          "lookAt": [
+            36.5,
+            67,
+            28
+          ],
+          "holdSeconds": 0,
+          "speed": 1.3,
+          "easing": "CONSTANT",
+          "cut": false
+        },
+        {
+          "position": [
+            36.5,
+            66.8,
+            31
+          ],
+          "lookAt": [
+            36.5,
+            67,
+            28
+          ],
+          "holdSeconds": 0,
+          "speed": 5,
+          "easing": "CONSTANT",
+          "cut": false
+        }
+      ]
+    },
+    {
+      "id": "square",
+      "points": [
+        {
+          "position": [
+            30,
+            72,
+            40
+          ],
+          "lookAt": [
+            36.5,
+            65,
+            35
+          ],
+          "holdSeconds": 0,
+          "speed": 2.5,
+          "easing": "CONSTANT",
+          "cut": false
+        },
+        {
+          "position": [
+            40,
+            70,
+            41
+          ],
+          "lookAt": [
+            36.5,
+            65,
+            35
+          ],
+          "holdSeconds": 0,
+          "speed": 5,
+          "easing": "CONSTANT",
+          "cut": false
+        }
+      ]
+    }
+  ],
+  "shots": [
+    {
+      "path": "market",
+      "cues": [
+        {
+          "caption": "",
+          "sound": "NONE",
+          "grade": "KEEP",
+          "transition": "FADE_IN",
+          "scene": {
+            "timeOfDay": 1500,
+            "weather": "CLEAR",
+            "event": "demo:market"
+          },
+          "point": 1
+        },
+        {
+          "caption": "",
+          "sound": "NONE",
+          "grade": "KEEP",
+          "transition": "FADE_OUT",
+          "scene": {
+            "event": "demo:farewell"
+          },
+          "point": 4
+        }
+      ]
+    }
+  ],
+  "stage": {
+    "focus": [
+      {
+        "start": 2,
+        "target": "guard",
+        "anchor": "head",
+        "offset": [
+          0,
+          0,
+          0
+        ],
+        "transition": 1.2,
+        "easing": "SMOOTHSTEP"
+      }
+    ],
+    "actors": [
+      {
+        "id": "guard",
+        "source": "MODEL",
+        "reference": "guard",
+        "points": [
+          {
+            "position": [
+              36.5,
+              65,
+              26.5
+            ],
+            "yaw": 0,
+            "hold": 3,
+            "speed": 2,
+            "motion": "WALK",
+            "cut": false
+          },
+          {
+            "position": [
+              36.5,
+              65,
+              34.5
+            ],
+            "yaw": 0,
+            "hold": 0,
+            "speed": 2,
+            "motion": "WALK",
+            "cut": false
+          }
+        ],
+        "clips": [
+          {
+            "start": 7.3,
+            "duration": 2,
+            "clip": "wave",
+            "loop": false,
+            "speed": 1,
+            "blend": 0
+          }
+        ],
+        "gaze": [
+          {
+            "start": 7,
+            "target": "camera",
+            "anchor": "head",
+            "offset": [
+              0,
+              0,
+              0
+            ],
+            "transition": 0.45,
+            "easing": "SMOOTHSTEP"
+          }
+        ]
+      }
+    ]
+  },
+  "dialogue": [
+    {
+      "seconds": 0.7,
+      "duration": 1.3,
+      "mode": "SUBTITLE",
+      "text": {
+        "id": "place",
+        "fallback": "Market square"
+      }
+    },
+    {
+      "seconds": 2.1,
+      "duration": 2.4,
+      "mode": "NARRATOR",
+      "text": {
+        "id": "intro",
+        "fallback": "The guard steps through the gate."
+      }
+    },
+    {
+      "seconds": 5,
+      "duration": 1.8,
+      "mode": "SPATIAL",
+      "text": {
+        "id": "welcome",
+        "fallback": "Welcome to the market!"
+      },
+      "speaker": "guard"
+    },
+    {
+      "seconds": 7,
+      "duration": 30,
+      "mode": "INTERACTIVE",
+      "text": {
+        "id": "where",
+        "fallback": "Where would you like to go?"
+      },
+      "speaker": "guard",
+      "choices": [
+        {
+          "id": "gate",
+          "fallback": "To the gate"
+        },
+        {
+          "id": "square",
+          "fallback": "To the square"
+        }
+      ]
+    }
+  ],
+  "decision": {
+    "rule": "INDIVIDUAL",
+    "branches": {
+      "gate": {
+        "target": "gate",
+        "mode": "TRAVEL",
+        "duration": 1.5,
+        "keepActors": [
+          "guard"
+        ]
+      },
+      "square": {
+        "target": "square",
+        "mode": "CUT",
+        "duration": 0,
+        "keepActors": [
+          "guard"
+        ]
+      }
+    }
+  },
+  "chapters": {
+    "gate": {
+      "shots": [
+        {
+          "path": "gate",
+          "cues": []
+        }
+      ],
+      "stage": {
+        "actors": [
+          {
+            "id": "guard",
+            "source": "MODEL",
+            "reference": "guard",
+            "points": [
+              {
+                "position": [
+                  36.5,
+                  65,
+                  34.5
+                ],
+                "yaw": 0,
+                "hold": 0,
+                "speed": 2,
+                "motion": "WALK",
+                "cut": false
+              }
+            ],
+            "clips": [],
+            "gaze": []
+          }
+        ],
+        "focus": []
+      }
+    },
+    "square": {
+      "shots": [
+        {
+          "path": "square",
+          "cues": []
+        }
+      ],
+      "stage": {
+        "actors": [
+          {
+            "id": "guard",
+            "source": "MODEL",
+            "reference": "guard",
+            "points": [
+              {
+                "position": [
+                  36.5,
+                  65,
+                  34.5
+                ],
+                "yaw": 0,
+                "hold": 0,
+                "speed": 2,
+                "motion": "WALK",
+                "cut": false
+              }
+            ],
+            "clips": [],
+            "gaze": []
+          }
+        ],
+        "focus": []
+      }
+    }
+  },
+  "audio": [
+    {
+      "asset": "gate",
+      "bus": "EFFECT",
+      "start": 2.4,
+      "end": 3.3,
+      "position": [
+        36.5,
+        65.0,
+        30.0
+      ],
+      "fadeOut": 0.1
+    },
+    {
+      "asset": "step",
+      "bus": "EFFECT",
+      "start": 3.0,
+      "end": 7.0,
+      "actor": "guard",
+      "period": 0.45,
+      "volume": 0.7,
+      "fadeIn": 0.1
+    }
+  ],
+  "visuals": [
+    {
+      "required": true,
+      "providers": [
+        {
+          "channel": "PACK",
+          "id": "cinematic:vignette"
+        },
+        {
+          "channel": "PARTICLE",
+          "id": "demo:sparks"
+        }
+      ],
+      "keys": [
+        {
+          "seconds": 0.0,
+          "intensity": 0.0
+        },
+        {
+          "seconds": 2.0,
+          "intensity": 0.9
+        },
+        {
+          "seconds": 6.0,
+          "intensity": 0.9
+        },
+        {
+          "seconds": 9.0,
+          "intensity": 0.0
+        }
+      ]
+    }
+  ],
+  "template": {
+    "origin": [
+      36.5,
+      65.0,
+      30.0
+    ],
+    "slots": [
+      {
+        "name": "host",
+        "kind": "ACTOR",
+        "target": "guard"
+      },
+      {
+        "name": "question",
+        "kind": "TEXT",
+        "target": "where"
+      },
+      {
+        "name": "door",
+        "kind": "POSITION",
+        "target": "gate"
+      }
+    ]
+  }
+}
