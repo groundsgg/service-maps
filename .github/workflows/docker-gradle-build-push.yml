@@ -16,7 +16,11 @@ permissions:
 
 jobs:
   reusable:
-    uses: groundsgg/.github/.github/workflows/docker-gradle-build-push.yml@main
+    # yamllint disable-line rule:line-length
+    uses: groundsgg/.github/.github/workflows/docker-gradle-build-push.yml@839be45c296899704fd430849b72ac766dba1b35
+    with:
+      # The root project uses Gradle’s default version (unspecified).
+      pr-unversioned: true
     secrets:
       # The scene catalog is published by the private plugin-lobby repository.
       PACKAGES_TOKEN: ${{ secrets.PACKAGES_TOKEN }}
