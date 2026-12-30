@@ -3,6 +3,9 @@ package gg.grounds.derive
 import com.github.luben.zstd.ZstdOutputStream
 import gg.grounds.catalog.CatalogContentException
 import gg.grounds.catalog.CatalogTransferException
+import gg.grounds.cinematic.asset.CinematicFiles
+import gg.grounds.cinematic.asset.SceneDocument
+import gg.grounds.domain.DeriveProblem
 import gg.grounds.scene.format.*
 import java.io.ByteArrayInputStream
 import java.io.ByteArrayOutputStream
@@ -15,30 +18,31 @@ import org.junit.jupiter.api.Assertions.assertArrayEquals
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertInstanceOf
 import org.junit.jupiter.api.Assertions.assertThrows
+import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 
 class SceneDeriverTest {
     @Test
     fun `actor bindings survive map processing and invalid references or times are rejected`() {
         val actor =
-            gg.grounds.cinematic.editor.Actor(
+            gg.grounds.cinematic.actor.Actor(
                 "guard",
                 "guard",
                 listOf(
-                    gg.grounds.cinematic.editor.Waypoint(
+                    gg.grounds.cinematic.actor.Waypoint(
                         gg.grounds.cinematic.core.Vec3(0.0, 0.0, 0.0)
                     )
                 ),
-                clips = listOf(gg.grounds.cinematic.editor.ClipWindow(0.0, 1.0, "wave")),
+                clips = listOf(gg.grounds.cinematic.actor.ClipWindow(0.0, 1.0, "wave")),
             )
         val stage =
-            gg.grounds.cinematic.editor.Stage(
+            gg.grounds.cinematic.actor.Stage(
                 listOf(actor),
-                listOf(gg.grounds.cinematic.editor.FocusKey(0.0, "guard")),
+                listOf(gg.grounds.cinematic.actor.FocusKey(0.0, "guard")),
             )
         val sequence =
-            gg.grounds.cinematic.editor
-                .Cinematic(listOf(gg.grounds.cinematic.editor.Shot("track")), stage)
+            gg.grounds.cinematic.scene
+                .Cinematic(listOf(gg.grounds.cinematic.scene.Shot("track")), stage)
                 .toJson()
         fun derive(json: String) =
             cinematicOutcome(
@@ -50,7 +54,7 @@ class SceneDeriverTest {
                 SafeTarZstdReader().read(it, Files.createTempDirectory("actors"))
             }
         val root = files.single { it.path == sequenceFile }.file!!.parent.parent
-        val plan = gg.grounds.cinematic.editor.CinematicFiles(root).load("storm")
+        val plan = CinematicFiles(root).load("storm")
         assertEquals("wave", plan.stage.actors.single().clips.single().clip)
         for (invalid in
             listOf(
@@ -65,6 +69,71 @@ class SceneDeriverTest {
                     .path,
             )
         }
+    }
+
+    // Exported by library-cinematic v0.8.0, examples/cinematics/scenes/market.json.
+    private val marketFile = "cinematics/scenes/market.json"
+    private val market = javaClass.getResource("/$marketFile")!!.readText()
+
+    @Test
+    fun `portable market survives derivation and loads without other exports`() {
+        val source =
+            mapOf(
+                marketFile to market.encodeToByteArray(),
+                "cinematics/draft.json" to "{".encodeToByteArray(),
+            )
+        val valid =
+            assertInstanceOf(SceneDerivationOutcome.Valid::class.java, cinematicOutcome(source))
+        val files =
+            Files.newInputStream(valid.bundle.path)
+                .use { SafeTarZstdReader().read(it, Files.createTempDirectory("market-bundle")) }
+                .associateBy { it.path }
+        source.forEach { (name, bytes) ->
+            assertArrayEquals(bytes, Files.readAllBytes(files.getValue(name).file))
+        }
+        val scene = SceneDocument.fromJson(Files.readString(files.getValue(marketFile).file))
+        assertEquals(setOf("market", "gate", "square"), scene.chapters.keys)
+        assertEquals("guard", scene.plan.stage.actors.single().id)
+    }
+
+    @Test
+    fun `invalid portable exports identify the archive entry and scene field`() {
+        fun reject(name: String, bytes: ByteArray): DeriveProblem {
+            val outcome = cinematicOutcome(mapOf(name to bytes))
+            val error =
+                assertInstanceOf(SceneDerivationOutcome.Invalid::class.java, outcome)
+                    .problems
+                    .single()
+            assertEquals(name, error.path)
+            assertEquals("CINEMATIC", error.code)
+            return error
+        }
+        val invalid = market.replace("\"actor\": \"guard\"", "\"actor\": \"absent\"")
+        val problem = reject(marketFile, invalid.encodeToByteArray())
+        assertEquals("$.audio[1].actor", problem.pointer)
+        assertTrue(problem.message.contains("UNKNOWN_REFERENCE"))
+        assertEquals(
+            "$.id",
+            reject("cinematics/scenes/other.json", market.encodeToByteArray()).pointer,
+        )
+        reject("cinematics/scenes/Bad.json", market.encodeToByteArray())
+        reject(marketFile, byteArrayOf(0xff.toByte()))
+        reject(marketFile, ByteArray(262145))
+        reject(marketFile, market.replace("\"volume\": 0.7", "\"volume\": 2").encodeToByteArray())
+    }
+
+    @Test
+    fun `portable scenes count toward the shared cinematic budget`() {
+        val path = Files.createTempFile("track", ".json")
+        val scene = Files.createTempFile("market", ".json")
+        Files.write(path, pathBytes)
+        Files.writeString(scene, market)
+        val issue =
+            CinematicBundleValidation.problem(
+                listOf(SpoolEntry(cameraFile, path, false), SpoolEntry(marketFile, scene, false)),
+                ArchiveLimits(maxSceneBytes = Files.size(scene).toInt()),
+            )
+        assertEquals(marketFile, issue?.path)
     }
 
     private fun cinematicOutcome(files: Map<String, ByteArray>): SceneDerivationOutcome {
@@ -105,7 +174,7 @@ class SceneDeriverTest {
             assertArrayEquals(bytes, Files.readAllBytes(files.getValue(name).file))
         }
         val root = files.getValue(sequenceFile).file!!.parent.parent
-        val plan = gg.grounds.cinematic.editor.CinematicFiles(root).load("storm")
+        val plan = CinematicFiles(root).load("storm")
         assertEquals(1f, plan.environment(plan.duration).thunder)
         assertEquals(2.0, plan.duration)
         val events = mutableListOf<String>()

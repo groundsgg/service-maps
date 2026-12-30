@@ -1,7 +1,8 @@
 package gg.grounds.derive
 
-import gg.grounds.cinematic.editor.CameraPath
-import gg.grounds.cinematic.editor.Cinematic
+import gg.grounds.cinematic.asset.SceneValidator
+import gg.grounds.cinematic.scene.CameraPath
+import gg.grounds.cinematic.scene.Cinematic
 import gg.grounds.domain.DeriveFailureScope
 import gg.grounds.domain.DeriveProblem
 import java.nio.charset.CharacterCodingException
@@ -12,24 +13,21 @@ import java.nio.file.Files
  * incomplete.
  */
 internal object CinematicBundleValidation {
-    private const val PATHS = "cinematics/paths"
-    private const val SEQUENCES = "cinematics/sequences"
-    private val asset = Regex("cinematics/(paths|sequences)/([a-z0-9_-]{1,48})[.]json")
+    private val roots = setOf("cinematics/paths", "cinematics/sequences", "cinematics/scenes")
+    private val validator = SceneValidator()
+    private val asset = Regex("cinematics/(paths|sequences|scenes)/([a-z0-9_-]{1,48})[.]json")
 
     fun problem(spool: List<SpoolEntry>, limits: ArchiveLimits): DeriveProblem? {
         val exports =
-            spool.filter {
-                it.path.startsWith("$PATHS/") ||
-                    it.path.startsWith("$SEQUENCES/") ||
-                    it.path == PATHS ||
-                    it.path == SEQUENCES
+            spool.filter { entry ->
+                roots.any { entry.path == it || entry.path.startsWith("$it/") }
             }
         if (exports.isEmpty()) return null
         var bytes = 0L
         val paths = mutableMapOf<String, SpoolEntry>()
         val sequences = mutableListOf<SpoolEntry>()
         for (entry in exports) {
-            if (entry.directory && entry.path in setOf(PATHS, SEQUENCES)) continue
+            if (entry.directory && entry.path in roots) continue
             val match = asset.matchEntire(entry.path)
             if (entry.directory || match == null)
                 return failure(entry, "Invalid cinematic export path")
@@ -38,8 +36,25 @@ internal object CinematicBundleValidation {
             // Match the runtime loader's per-document ceiling and the worker's scene budget.
             if (size > 262144 || bytes > limits.maxSceneBytes)
                 return failure(entry, "Cinematic export exceeds size limit")
-            if (match.groupValues[1] == "paths") paths[match.groupValues[2]] = entry
-            else sequences.add(entry)
+            val (type, id) = match.destructured
+            when (type) {
+                "paths" -> paths[id] = entry
+                "sequences" -> sequences.add(entry)
+                "scenes" -> {
+                    val result =
+                        parse(entry) { validator.validate(id, it) }
+                            ?: return failure(entry, "Invalid cinematic scene encoding")
+                    val issue = result.problem ?: continue
+                    return DeriveProblem(
+                        DeriveFailureScope.CONTENT,
+                        entry.path,
+                        "CINEMATIC",
+                        null,
+                        "Invalid cinematic scene (${issue.code} at ${issue.path})",
+                        pointer = issue.path,
+                    )
+                }
+            }
         }
 
         // Retain only timing facts across documents. A compiled path can have a large adaptive
