@@ -63,9 +63,6 @@ class SceneDeriver(
                 "grounds/derived-manifest.json",
             )
         }
-        CinematicBundleValidation.problem(spool, limits)?.let {
-            return invalid(listOf(it))
-        }
         val authored = spool.singleOrNull { it.path == "scene.json" }
         if (authored?.directory == true)
             return invalid("scene.json must be a regular file", "scene.json")
@@ -81,13 +78,24 @@ class SceneDeriver(
             return SceneDerivationOutcome.Invalid(sceneResult.problems)
         val sceneFacts = (sceneResult as SceneParseResult.Facts).facts
         val scene = sceneFacts.scene
+        var validated: ValidatedDialogueContent? = null
         val dialogue =
             try {
-                deriveDialogue(spool, sourceSha256, sceneFacts)
+                deriveDialogue(spool, sourceSha256, sceneFacts) { validated = it }
             } catch (failure: DialogueContentException) {
                 return SceneDerivationOutcome.Invalid(listOf(failure.problem))
             } catch (failure: DialogueValidationException) {
                 return SceneDerivationOutcome.Invalid(failure.problems)
+            }
+        CinematicBundleValidation.problem(
+                spool,
+                limits,
+                sceneFacts.document,
+                sceneFacts.catalogs?.assets,
+                validated,
+            )
+            ?.let {
+                return invalid(listOf(it))
             }
         val updated =
             spool.filterNot { it.path == "scene.json" } +
@@ -123,6 +131,7 @@ class SceneDeriver(
         spool: List<SpoolEntry>,
         source: String,
         facts: SceneFacts,
+        onValidated: (ValidatedDialogueContent) -> Unit,
     ): DialogueProjection? {
         val context = dialogueContext ?: return null
         val execution = context.execution
@@ -182,6 +191,7 @@ class SceneDeriver(
                     )
             )
         if (problems.any { it.severity != "WARNING" }) throw DialogueValidationException(problems)
+        onValidated(content)
         val scene = facts.scene
         return DialogueProjection(
             DialogueStatus.VALID,
