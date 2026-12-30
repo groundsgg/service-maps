@@ -27,12 +27,20 @@ permissions:
 jobs:
   native:
     # yamllint disable-line rule:line-length
-    uses: groundsgg/.github/.github/workflows/native-gradle-build-push.yml@d011332174c26ca14c57dabfaf3df7965481c20d
+    uses: groundsgg/.github/.github/workflows/native-gradle-build-push.yml@f8c7cd4247df7b8df70035e0cfcc647747b3d885
     secrets:
       # The scene catalog is published by the private plugin-lobby repository.
       PACKAGES_TOKEN: ${{ secrets.PACKAGES_TOKEN }}
     with:
       # ci.yml runs the complete Gradle suite on PRs targeting main.
       pr-tests-in-ci: ${{ github.base_ref == 'main' }}
+      native-layer-cache: true
+      jvm-contract-image: true
       alias-prefix: native-
-      verify-command: python3 ci/verify-native.py
+      verify-command: |
+        if [[ -n "${CONTRACT_IMAGE:-}" ]]; then
+          export MAPS_WORKER_IMAGE="$CONTRACT_IMAGE"
+          export MAPS_WORKER_METADATA="${CONTRACT_METADATA:?missing receipt}"
+        fi
+        # Keep individual contract timestamps visible in the Actions log.
+        python3 -u ci/verify-native.py
