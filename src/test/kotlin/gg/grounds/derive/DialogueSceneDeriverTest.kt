@@ -325,6 +325,52 @@ class DialogueSceneDeriverTest {
         }
 
     @Test
+    fun cinematicReferencesUseTheValidatedUploadAndReportExactPaths() =
+        story { files, context, resolver ->
+            val mapper = ObjectMapper()
+            val path = "cinematics/scenes/market.json"
+            val scene = mapper.readTree(javaClass.getResourceAsStream("/$path")) as ObjectNode
+            scene.remove("template")
+            val question = scene.path("dialogue").last() as ObjectNode
+            question.remove("text")
+            question.remove("choices")
+            question.put("dialogueId", "demo:mechanic")
+            question.putArray("outcomes").add("done")
+            val branches = scene.path("decision").path("branches") as ObjectNode
+            branches.set<ObjectNode>("done", branches.remove("gate"))
+            branches.remove("square")
+            (scene.path("chapters") as ObjectNode).remove("square")
+            fun actor(chapter: com.fasterxml.jackson.databind.JsonNode) =
+                chapter.path("stage").path("actors").first() as ObjectNode
+            val gate = scene.path("chapters").path("gate")
+            for (chapter in listOf(scene, gate)) actor(chapter)
+                .put("source", "TEMPLATE")
+                .put("reference", "guide")
+            val sound = scene.path("audio").first() as ObjectNode
+            sound.put("asset", "minecraft:block.bell.use")
+            fun checkArchive() =
+                derive(files + (path to mapper.writeValueAsBytes(scene)), context, resolver)
+            val valid = checkArchive()
+            assertTrue(valid is SceneDerivationOutcome.Valid, valid.toString())
+            assertContentEquals(mapper.writeValueAsBytes(scene), entries(valid.bundle.path)[path])
+            fun rejected(pointer: String) {
+                val issue =
+                    assertIs<SceneDerivationOutcome.Invalid>(checkArchive()).problems.first()
+                assertEquals(path, issue.path)
+                assertEquals(pointer, issue.pointer)
+            }
+            question.put("dialogueId", "demo:missing")
+            val last = scene.path("dialogue").size() - 1
+            rejected("$.dialogue[$last].dialogueId")
+            question.put("dialogueId", "demo:mechanic")
+            sound.put("asset", "minecraft:no.such.sound")
+            rejected("$.audio[0].asset")
+            sound.put("asset", "gate")
+            (actor(scene).path("clips").first() as ObjectNode).put("clip", "missing")
+            rejected("$.stage.actors[0].clips[0].clip")
+        }
+
+    @Test
     fun validStoryPreservesSourceBytes() = story { files, context, resolver ->
         val result = assertIs<SceneDerivationOutcome.Valid>(derive(files, context, resolver))
         val contents = entries(result.bundle.path)
