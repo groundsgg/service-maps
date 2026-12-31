@@ -1,5 +1,37 @@
 # Changelog
 
+## [1.17.0](https://github.com/groundsgg/service-maps/compare/v1.16.2...v1.17.0) (2026-12-31)
+
+
+### Features
+
+* **maps:** align lighting and LOD registries with Minecraft 26.4.1 ([#131](https://github.com/groundsgg/service-maps/issues/131)) ([d185841](https://github.com/groundsgg/service-maps/commit/d185841e694c7829567b294a762868f5316d926a))
+* **maps:** validate cinematic dependencies against the uploaded story ([#135](https://github.com/groundsgg/service-maps/issues/135)) ([855205f](https://github.com/groundsgg/service-maps/commit/855205fbe89da3d0a47c71d8886c6f2b1c1acf79))
+* **maps:** validate dialogue content during map derivation ([9249e4d](https://github.com/groundsgg/service-maps/commit/9249e4d3b66807be8f597ca00b06216cf6bc7ea7))
+* **maps:** validate portable cinematic scenes during derivation ([#134](https://github.com/groundsgg/service-maps/issues/134)) ([6891049](https://github.com/groundsgg/service-maps/commit/6891049fa544b484ac2d7fe684d007f763d41234))
+* validate cinematic actors and tracking in map bundles ([#133](https://github.com/groundsgg/service-maps/issues/133)) ([765b5ad](https://github.com/groundsgg/service-maps/commit/765b5ad671a62ff1ae5795b241295a08dfc121b9))
+* validate cinematic paths and sequences in map bundles ([#132](https://github.com/groundsgg/service-maps/issues/132)) ([0b36ebf](https://github.com/groundsgg/service-maps/commit/0b36ebf1667e349c6b6ab4846ee65b8bd5e50d9f))
+
+
+### Bug Fixes
+
+* **ci:** close native fixture HTTP connections explicitly ([#125](https://github.com/groundsgg/service-maps/issues/125)) ([de624a8](https://github.com/groundsgg/service-maps/commit/de624a8901884c660bc70781887805e1c545519e))
+* **deps:** bump actions/setup-java from 5 to 6 ([#117](https://github.com/groundsgg/service-maps/issues/117)) ([8bbde1c](https://github.com/groundsgg/service-maps/commit/8bbde1c00a2caf941d913e54b6a69163946088b3))
+* **deps:** bump com.fasterxml.jackson.core:jackson-annotations ([#118](https://github.com/groundsgg/service-maps/issues/118)) ([72a8632](https://github.com/groundsgg/service-maps/commit/72a86320ad00e5678ebe01745e90bf2cdcf53a8b))
+* **deps:** bump gg.grounds:scene-format from 0.4.4 to 1.0.1 ([#102](https://github.com/groundsgg/service-maps/issues/102)) ([59369a1](https://github.com/groundsgg/service-maps/commit/59369a1ef6f9283e6b1c8feb5afa4b66cc77f5c3))
+* **deps:** bump gradle-wrapper from 9.8.2 to 9.9.0 ([#112](https://github.com/groundsgg/service-maps/issues/112)) ([4e5effc](https://github.com/groundsgg/service-maps/commit/4e5effc78d229b3081367baaad77e86ace8173ae))
+* **deps:** bump software.amazon.awssdk:bom from 2.57.8 to 2.57.11 ([#111](https://github.com/groundsgg/service-maps/issues/111)) ([2201da8](https://github.com/groundsgg/service-maps/commit/2201da87d0af88fe948f926085fc67c0a3e18fa4))
+* **deps:** bump the quarkus group across 1 directory with 2 updates ([#110](https://github.com/groundsgg/service-maps/issues/110)) ([bf68faf](https://github.com/groundsgg/service-maps/commit/bf68faf808f59730ea1d6e8cfff983d95b6e175a))
+
+
+### Performance Improvements
+
+* **ci:** finish unsupported watch upgrades immediately ([#144](https://github.com/groundsgg/service-maps/issues/144)) ([f89b4fc](https://github.com/groundsgg/service-maps/commit/f89b4fc789626eca210831d3225a8aa197fca6e6)), refs [#143](https://github.com/groundsgg/service-maps/issues/143)
+* **ci:** keep the Maps PR image label without Gradle startup ([#140](https://github.com/groundsgg/service-maps/issues/140)) ([a9818e5](https://github.com/groundsgg/service-maps/commit/a9818e5d629a6d3f247719301585ae0cf8683609)), refs [#138](https://github.com/groundsgg/service-maps/issues/138)
+* **ci:** reuse cached layers for native Maps contracts ([#142](https://github.com/groundsgg/service-maps/issues/142)) ([9fcbfe1](https://github.com/groundsgg/service-maps/commit/9fcbfe1d5dd092ff7379e40f542ac3ce0b9e8cc6)), refs [#141](https://github.com/groundsgg/service-maps/issues/141)
+* **ci:** run native PR builds alongside Java tests ([#139](https://github.com/groundsgg/service-maps/issues/139)) ([fcf2d2a](https://github.com/groundsgg/service-maps/commit/fcf2d2a5615814d6d340491f0e9a1af270339601)), refs [#137](https://github.com/groundsgg/service-maps/issues/137)
+* **test:** bound parallel API forks and isolate Quarkus resources ([#146](https://github.com/groundsgg/service-maps/issues/146)) ([53c5f80](https://github.com/groundsgg/service-maps/commit/53c5f80ca5bbac85b840e6654387ba35d17d0d61)), refs [#145](https://github.com/groundsgg/service-maps/issues/145)
+
 ## [1.16.2](https://github.com/groundsgg/service-maps/compare/v1.16.1...v1.16.2) (2026-11-23)
 
 
