@@ -154,6 +154,11 @@ class Handler(http.server.BaseHTTPRequestHandler):
                     JOBS.pop(name, None)
                 self.reply(200, {'kind': 'Status', 'apiVersion': 'v1', 'status': 'Success'})
             elif 'watch=true' in self.path:
+                # Fabric8 retries over HTTP after a non-upgraded 200 response.
+                # Finish the handshake immediately; only the HTTP watch should wait.
+                if self.headers.get('Upgrade', '').lower() == 'websocket':
+                    self.reply(200, raw=b'')
+                    return
                 self.send_response(200)
                 self.send_header('Content-Type', 'application/json')
                 self.end_headers()
