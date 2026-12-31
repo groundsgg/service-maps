@@ -123,3 +123,7 @@ configurations.configureEach {
 // The complete API suite retains several restricted Quarkus application profiles.
 // Bound the test process explicitly instead of using Gradle's 512 MiB default.
 tasks.withType<org.gradle.api.tasks.testing.Test>().configureEach { maxHeapSize = "2g" }
+
+// Isolate Quarkus profiles in separate JVMs and keep each class sequential.
+// Two forks cap the API test heaps at 4 GiB together on the four-core CI runner.
+tasks.test { maxParallelForks = (Runtime.getRuntime().availableProcessors() / 2).coerceIn(1, 2) }
