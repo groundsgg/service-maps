@@ -2,7 +2,7 @@ package gg.grounds.api
 
 import gg.grounds.PostgresResource
 import gg.grounds.domain.*
-import io.quarkus.test.common.QuarkusTestResource
+import io.quarkus.test.common.WithTestResource
 import io.quarkus.test.junit.QuarkusTest
 import io.quarkus.test.junit.QuarkusTestProfile
 import io.quarkus.test.junit.TestProfile
@@ -27,7 +27,7 @@ class RuntimeContractProfile : QuarkusTestProfile {
 
 @QuarkusTest
 @TestProfile(RuntimeContractProfile::class)
-@QuarkusTestResource(PostgresResource::class)
+@WithTestResource(PostgresResource::class)
 @TestSecurity(user = "operator", roles = ["grounds-staff"])
 class RuntimeCompatibilityIT {
     @Inject lateinit var maps: MapRepository

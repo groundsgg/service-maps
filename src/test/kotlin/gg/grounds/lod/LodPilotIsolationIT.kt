@@ -127,6 +127,5 @@ class LodPilotIsolationProfile : QuarkusTestProfile {
             "grounds.maps.lod.pilot.owner-pod-name" to "pilot-controller-fixture",
             "grounds.maps.lod.pilot.owner-pod-uid" to "321ba5f0-b4f5-46bc-865c-d8013e2a552d",
             "grounds.maps.lod.node" to "existing-node",
-            "quarkus.kubernetes-client.master-url" to "http://127.0.0.1:1",
         )
 }
